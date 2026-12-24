@@ -35,7 +35,7 @@ export function ScrollAnimations(){
  gsap.to('#cursor',{x:e.clientX,y:e.clientY,scale:target?3:1,duration:.19,overwrite:true})
  if(target?.matches('.cta')&&!reduce){const r=target.getBoundingClientRect();gsap.to(target,{x:(e.clientX-r.left-r.width/2)*.09,y:(e.clientY-r.top-r.height/2)*.13,overwrite:true});(target as HTMLElement).onpointerleave=()=>{gsap.to(target,{x:0,y:0})}}
  }
- if(!reduce)gsap.utils.toArray<HTMLElement>('.spread article, #services, .sticky, #booking article').forEach(node=>gsap.from(node.querySelectorAll('small,h2,p'),{opacity:0,y:24,duration:.8,stagger:.09,scrollTrigger:{trigger:node,start:'top 88%'}}))
+ if(!reduce)gsap.utils.toArray<HTMLElement>('.spread article, #services, .sticky, #booking article').forEach(node=>gsap.from(node.querySelectorAll(':scope > small,:scope > h2,:scope > p'),{opacity:0,y:24,duration:.8,stagger:.09,scrollTrigger:{trigger:node,start:'top 88%'}}))
  update();document.fonts.ready.then(update)
  addEventListener('scroll',update);addEventListener('resize',update);addEventListener('pointermove',move)
  return ()=>{lenis.destroy();removeEventListener('scroll',update);removeEventListener('resize',update);removeEventListener('pointermove',move)}
@@ -84,6 +84,20 @@ function Studio(){
  }else to(m.c*2,-w*.22,h,.7,24,4)
  to(m.d,i?w*.984:.016*w,h*.49,i?3.5:-.35,Math.min(32,w*.03),5)
  to(m.e,w*(i?.565:.435),h*.115,i?-.72:.72,Math.min(h*.031,w*.046),6.29)
+ }
+ if(!reduce){
+ const arc=(v:number)=>Math.sin(Math.PI*clamp(v))
+ const sweep=arc(m.b)*.42+arc(m.d)*.5+arc(m.e)*.21
+ x-=sign*w*sweep
+ y+=sign*h*(sweep*.39+arc(m.c)*.09)
+ z+=sign*(sweep*1.65+arc(m.a/.68)*.38)
+ spin+=sweep*2
+ }
+ if(!reduce){
+   y-=h*Math.max(0,m.e-1)
+   if(mobile){
+    x+=sign*w*.25*(clamp((m.b-1)*4)*(1-clamp(m.c*4))+clamp((m.d-.8)*4)*(1-clamp(m.e*4)))
+   }
  }
  const float=reduce?0:1-clamp(m.a*2)
  x+=sign*intro*w+float*(m.x*20+wave*4);y+=float*(wave*7+m.y*16)

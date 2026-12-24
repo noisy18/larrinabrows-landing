@@ -10,16 +10,23 @@ const f=p.frameLocator('iframe')
 await f.locator('.ready').waitFor()
 for(const x of ['header .cta','.caption .cta','#booking article .cta']){
  await f.locator(x).click()
- await f.locator('dialog[open] select').selectOption('2')
+ assert.equal(await f.locator('dialog[open] .book-group a').count(),12)
  await f.locator('dialog[open] .close').click()
 }
-for(let i=0;i<5;i++){
- const row=f.locator('.row').nth(i)
- await row.locator('strong').click()
- await row.locator('.cta').click()
- assert.equal(await f.locator('select').inputValue(),String(i))
- await p.keyboard.press('Escape')
- await row.locator('strong').click()
+const urls=await f.locator('.book-group a').evaluateAll(a=>a.map(e=>e.href))
+assert.equal(new Set(urls).size,12)
+let n=0
+for(const [g,count] of [8,4].entries()){
+ await f.locator('.categories button').nth(g).click()
+ assert.equal(await f.locator('.row').count(),count)
+ for(const row of await f.locator('.row').all()){
+  await row.locator('strong').click()
+  await row.locator('.cta').click()
+  assert.equal(await f.locator('.selection a').getAttribute('href'),urls[n++])
+  assert.equal(await f.locator('.selection p').textContent(),await row.locator('.cost').textContent())
+  await p.keyboard.press('Escape')
+  await row.locator('strong').click()
+ }
 }
 console.log('services OK')
 const frame=p.frames()[1]
