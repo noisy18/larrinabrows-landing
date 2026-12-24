@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env*
+*.blend1
+/compare.jpg
+/detail.jpg
+/proof.jpg
+/sheet.jpg
+/detail.mjs
+
